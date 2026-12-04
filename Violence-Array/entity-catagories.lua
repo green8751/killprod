@@ -2,12 +2,6 @@ require("functions.functions")
 
 -- catagories of entities
 function types(mode)
-    -- local mode
-    -- if stage == "startup" then
-    --     mode = stage
-    -- else
-    --     mode = true
-    -- end
     local types = {}
     
     types["small"] = 1
@@ -32,7 +26,25 @@ function types(mode)
         types["pentapod-t"] = 0.5
     end
 
-    if not mode and settings.global["KP-override-Violence-values"].value then
+    if checkmod("bobenemies", mode) then
+        types["big"] = 6
+        types["huge"] = 12
+        types["giant"] = 24
+        types["titian"] = 48
+        types["behemoth"] = 96
+        types["leviathian"] = 192
+        types["devitalized"] = 0.5
+        types["super"] = 5
+        types["nest"] = 20
+        types["piercing"] = 1.5
+        types["electric"] = 1.5
+        types["acid"] = 1.5
+        types["explosive"] = 1.5
+        types["poison"] = 1.5
+        types["fire"] = 1.5
+    end
+
+    if not mode then
         for i, v in pairs(types) do
             ---@diagnostic disable-next-line: assign-type-mismatch
             types[i] = settings.global["KP-" .. i].value

@@ -1,68 +1,63 @@
 require("Violence-Array.violence_array_builder")
 require("functions.commands")
+require("functions.migration_messages")
 
 -- KP-Violence requires the the violence score to have been run at least once to work, after the save is made or loaded.
 script.on_init(function()
-    commands.add_command("KP-Violence", "prints out violence data", function()
-        print_violence()
-    end)
-    commands.add_command("KP-Detailed-Violence", "prints out all violence data", function()
-        detailed_violence()
-    end)
-    KP_array_builder()
+    generate_commands()
     Initialize_Storage()
-    storage.version_checker = script.active_mods["killprod"]
 end)
 
 script.on_load(function()
-    commands.add_command("KP-Violence", "prints out violence data", function()
-        print_violence()
-    end)
-    commands.add_command("KP-Detailed-Violence", "prints out all violence data", function()
-        detailed_violence()
-    end)
-    KP_array_builder()
-    -- log(Final_Array[small][1][1])
+    generate_commands()
 end)
 
 -- script.on_event(defines.events.on_player_created, function(event)
 -- end)
 
 script.on_configuration_changed(function(event)
-    game.print("Modlist change detected, recalculating Violence score.")
-    Initialize_Storage()
-    Violence_Calculation()
-    game.print("Recalculation complete.")
-
-    -- check if modlist change was becasue killprod updated, if so, display any update related messages and update stored version
-    if helpers.compare_versions(script.active_mods["killprod"], storage.version_checker) > 0 then
-        game.print("WARNING: The settings system has been mearly entirely redone, if you were using Violence Override values your settings your changes have been lost")
-        if script.active_mods["space-age"] then
-            game.print("There has been a major default ballence changes for Space Age, your bonuses are likely different.")
-        else
-            game.print("There has been a minor default ballence change, your bonuses may be different.")
+    for i, v in pairs(storage.checkmods) do
+        if event.mod_changes[v] then
+            game.print("Relevant modlist change detected, recalculating Violence score.")
+            Initialize_Storage()
+            Violence_Calculation()
+            game.print("Recalculation complete.")
+            break
         end
-        storage.version_checker = script.active_mods["killprod"]
     end
+    if event.mod_changes.killprod then migration_messages(event.mod_changes.killprod) end
 end)
 
 script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
-    if event.setting_type == "runtime-global" and event.tick > storage.last_tick then
-        KP_array_builder()
-        Violence_Calculation()
-        -- why am i adding 1 to event.tick? was this paranoia or a glitch? did i run into a floating point error?
-        storage.last_tick = event.tick --[[ + 1 ]]
+    if string.match(event.setting, "^KP%-") then
+        if event.setting_type == "runtime-global" and event.tick > storage.last_tick then
+            game.print("Killprod setting change detected, recalculating")
+            storage.Final_Array = (KP_array_builder())
+            Violence_Calculation()
+            storage.last_tick = event.tick
+            game.print("recalculation complete")
+        end
     end
+end)
+
+-- every 10 seconds get the violence score, and use it to set resurch level
+script.on_nth_tick(600, function(event)
+    Violence_Calculation()
+end)
+
+-- gui stuff. i am in pain
+script.on_event(defines.events.on_gui_click, function(event)
+    -- do shit
 end)
 
 -- function for initilizing storage when needed
 function Initialize_Storage()
     storage.last_tick = storage.last_tick or 0
-    storage.version_checker = storage.version_checker or "1.1.1"
     storage.total_score = storage.total_score or 0.0
+    storage.Final_Array, storage.checkmods = KP_array_builder()
 
     --score variables
-    for i, v in pairs(Final_Array) do
+    for i, v in pairs(storage.Final_Array) do
         storage[i .. "_score"] = storage[i .. "_score"] or 0
     end
 end
@@ -82,7 +77,7 @@ end
 -- generate Violence Score, then set resurch levels
 function Violence_Calculation()
     storage.total_score = 0.0
-    for i, v in pairs(Final_Array) do
+    for i, v in pairs(storage.Final_Array) do
         storage[i .. "_score"] = get_kill_count(v)
         storage.total_score = storage.total_score + storage[i .. "_score"]
     end
@@ -114,9 +109,3 @@ function Violence_Calculation()
         end
     end
 end
-
--- every 10 seconds get the violence score, and use it to set resurch level
-script.on_nth_tick(600, function(event)
-    -- if Final_Array["small"] == nil then KP_array_builder() end
-    Violence_Calculation()
-end)

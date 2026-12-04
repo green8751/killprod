@@ -22,8 +22,8 @@ entities["base"] = {
     ["behemoth-spitter"] = {"behemoth", "spitter"},
     ["behemoth-worm-turret"] = {"behemoth", "worm"},
 
-    ["biter-spawner"] = {"nest"},
-    ["spitter-spawner"] = {"nest"}
+    ["biter-spawner"] = {"nest", "devitalized"},
+    ["spitter-spawner"] = {"nest", "devitalized"}
 }
 entities["space-age"] = {
     ["small-demolisher"] = {"demolisher", "small"},
@@ -49,5 +49,59 @@ entities["space-age"] = {
     ["gleba-spawner"] = {"raft", "pentapod-s"},
     ["gleba-spawner-small"] = {"raft", "pentapod-t"}
 }
+entities["bobenemies"] = {
+    ["bob-huge-biter"] = {"huge", "biter"},
+    ["bob-huge-spitter"] = {"huge", "spitter"},
+    ["bob-huge-worm-turret"] = {"huge", "worm"},
+
+    ["giant-huge-biter"] = {"giant", "biter"},
+    ["giant-huge-spitter"] = {"giant", "spitter"},
+    ["giant-huge-worm-turret"] = {"giant", "worm"},
+
+    ["titian-huge-biter"] = {"titian", "biter"},
+    ["titian-huge-spitter"] = {"titian", "spitter"},
+    ["titian-huge-worm-turret"] = {"titian", "worm"},
+
+    ["leviathian-huge-biter"] = {"leviathian", "biter"},
+    ["leviathian-huge-spitter"] = {"leviathian", "spitter"},
+    ["leviathian-huge-worm-turret"] = {"leviathian", "worm"},
+
+    ["bob-0-biter-spawner"] = {"nest", "devitalized"},
+    ["bob-0-spitter-spawner"] = {"nest", "devitalized"},
+    ["bob-biter-spawner"] = {"nest"},
+    ["bob-spitter-spawner"] = {"nest"},
+    ["bob-super-spawner"] = {"nest", "super"},
+}
+
+-- bulk type assigners
+local bulk = {}
+bulk["bobenemies"] = {
+    ["sizes"] = {"small", "medium", "big", "huge", "giant", "titian", "behemoth", "leviathian"},
+    ["elaments"] = {"piercing", "electric", "acid", "explosive", "poison", "fire"},
+    ["prefix"] = "bob-"
+}
+
+-- bulk entity generation code. look up string constructors to determin if its worth it to design a general constructor, or if each mod should have its own
+-- im leaning twords each mod having its own
+for i, v in pairs(bulk) do
+    if script.active_mods[i] then
+        for p, l in pairs(v["elaments"]) do
+            for j, k in pairs(v["sizes"]) do
+                -- if this is chashing, check for typoes
+                -- adds bulk entities to the entities array, add nests
+                entities[i]--[[@cast -?]][v["prefix"].. k .."-" .. l .. "-biter"] = {l, k, "biter"}
+                entities[i]--[[@cast -?]][v["prefix"].. k .."-" .. l .. "-spitter"] = {l, k, "spitter"}
+                entities[i]--[[@cast -?]][v["prefix"].. k .."-" .. l .. "-worm-turret"] = {l, k, "worm"}
+            end
+            -- nests. not worth looping this atm
+            entities[i]--[[@cast -?]]["bob-" .. l .. "-biter-spawner"] = {"nest", l}
+            entities[i]--[[@cast -?]]["bob-" .. l .. "-spitter-spawner"] = {"nest", l}
+            entities[i]--[[@cast -?]]["bob-0-" .. l .. "-biter-spawner"] = {"nest", l, "devitalized"}
+            entities[i]--[[@cast -?]]["bob-0-" .. l .. "-spitter-spawner"] = {"nest", l, "devitalized"}
+            entities[i]--[[@cast -?]]["bob-" .. l .. "-super-spawner"] = {"nest", l, "super"}
+        end
+    end
+end
+-- make for loop where entity names can be modified into elimental, and have elamental name mach whats needed to create them
 
 return entities

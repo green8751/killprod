@@ -3,8 +3,6 @@ require("entity-catagories")
 
 local entities = require("raw-entities")
 
-Final_Array = {}
-
 -- builds Final_Array,
 -- can be passed the same settings as types(), settings are directly passed through
 function KP_array_builder(override)
@@ -26,9 +24,12 @@ function KP_array_builder(override)
         filter = "type",
         type = "spider-unit"
     }}
-
+                        
     -- generate final array from entities and types
+    local Final_Array = {}
+    local checkmods = {"killprod"}
     for i, v in pairs(entities) do
+        table.insert(checkmods, i)
         -- make sure the mod they are from is installed
         if script.active_mods[i] then
             for j, k in pairs(v) do
@@ -46,4 +47,5 @@ function KP_array_builder(override)
             end
         end
     end
+    return Final_Array, checkmods
 end

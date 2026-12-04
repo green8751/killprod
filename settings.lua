@@ -23,12 +23,12 @@ data:extend({
         default_value = "off",
         allowed_values = {"off", "science only", "lab boost only", "both"},
         order = "a3"
-    },{
-        type = "bool-setting",
-        name = "KP-override-Violence-values",
-        setting_type = "runtime-global",
-        default_value = false,
-        order = "a4"
+    -- },{
+    --     type = "bool-setting",
+    --     name = "KP-override-Violence-values",
+    --     setting_type = "runtime-global",
+    --     default_value = false,
+    --     order = "a4"
     },{
         type = "double-setting",
         name = "KP-ammo-prod-boost",

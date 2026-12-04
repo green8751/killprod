@@ -21,7 +21,7 @@ data:extend({
 -- prep raw resurch
 -- formulas are for ingame visuals only, actualy controlled by a script
 -- preps sci prod if enabled
-if not settings.startup["KP-sci-prod"].value == "off" then
+if not (settings.startup["KP-sci-prod"].value == "off") then
     data.extend({
         {
             type = "technology",
